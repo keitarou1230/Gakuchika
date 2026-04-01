@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ガクチカ自動生成 | 就キャス</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #f8f8f7;
+    --card: #ffffff;
+    --text: #1a1a1a;
+    --text-sub: #888;
+    --text-light: #bbb;
+    --border: #e8e8e6;
+    --accent: #1a1a1a;
+    --accent-soft: #f2f2f0;
+    --success: #e8f5e8;
+    --success-text: #2d7a2d;
+    --radius: 14px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.03), 0 6px 30px rgba(0,0,0,0.06);
+  }
+
+  body {
+    font-family: 'Noto Sans JP', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 36px 28px;
+    box-shadow: var(--shadow);
+    animation: fadeUp 0.45s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Progress */
+  .progress-bar {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 28px;
+  }
+  .progress-bar .seg {
+    flex: 1;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--border);
+    transition: background 0.4s ease;
+  }
+  .progress-bar .seg.active { background: var(--accent); }
+
+  .step-count {
+    font-size: 12px;
+    color: var(--text-light);
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  /* Typography */
+  h1 { font-size: 21px; font-weight: 700; line-height: 1.4; }
+  h2 { font-size: 19px; font-weight: 700; line-height: 1.4; margin-bottom: 4px; }
+  .subtitle { font-size: 13px; color: var(--text-sub); margin-bottom: 24px; line-height: 1.5; }
+
+  /* Buttons */
+  .btn-primary {
+    width: 100%;
+    padding: 15px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary:disabled { opacity: 0.25; pointer-events: none; }
+
+  .btn-back {
+    background: none;
+    border: none;
+    color: var(--text-sub);
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+    padding: 8px 12px;
+    margin: -8px -12px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn-outline {
+    flex: 1;
+    padding: 13px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    background: var(--card);
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+    color: var(--text);
+    transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-outline:active { background: var(--accent-soft); }
+
+  /* Select options */
+  .option-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+  .option-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    font-size: 15px;
+    font-family: inherit;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .option-btn.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 600;
+  }
+  .option-btn .emoji { font-size: 19px; }
+
+  /* Textarea */
+  .input-area {
+    margin-bottom: 24px;
+  }
+  .input-area textarea {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 15px;
+    line-height: 1.7;
+    font-family: inherit;
+    resize: vertical;
+    outline: none;
+    color: var(--text);
+    transition: border-color 0.2s;
+    min-height: 130px;
+  }
+  .input-area textarea:focus { border-color: var(--accent); }
+  .input-area textarea::placeholder { color: var(--text-light); }
+  .char-count {
+    text-align: right;
+    font-size: 12px;
+    color: var(--text-light);
+    margin-top: 6px;
+  }
+
+  /* Intro */
+  .intro-icon {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #1a1a1a, #444);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    margin: 0 auto 18px;
+  }
+  .intro-header { text-align: center; margin-bottom: 32px; }
+  .intro-desc { font-size: 14px; color: var(--text-sub); line-height: 1.6; }
+
+  .steps-preview {
+    background: var(--accent-soft);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 24px;
+  }
+  .steps-preview .label {
+    font-size: 11px;
+    color: var(--text-sub);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    margin-bottom: 12px;
+  }
+  .steps-preview .step-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 0;
+    font-size: 14px;
+    color: #555;
+  }
+  .steps-preview .num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* Char count selector */
+  .char-selector { margin-bottom: 22px; }
+  .char-selector .label { font-size: 13px; color: var(--text-sub); margin-bottom: 8px; }
+  .char-options { display: flex; gap: 8px; }
+  .char-opt {
+    flex: 1;
+    padding: 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    color: var(--text);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .char-opt.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 700;
+  }
+
+  /* Result */
+  .result-text {
+    background: var(--accent-soft);
+    border-radius: 12px;
+    padding: 22px 18px;
+    font-size: 14px;
+    line-height: 1.95;
+    color: #333;
+    margin-bottom: 18px;
+    max-height: 350px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .result-actions { display: flex; gap: 8px; margin-top: 10px; }
+
+  .cta-box {
+    margin-top: 22px;
+    padding: 14px 16px;
+    background: #eef4ff;
+    border-radius: 12px;
+    text-align: center;
+  }
+  .cta-box .cta-main { font-size: 13px; color: #444; font-weight: 600; margin-bottom: 3px; }
+  .cta-box .cta-sub { font-size: 12px; color: var(--text-sub); }
+
+  .footer { text-align: center; font-size: 11px; color: var(--text-light); margin-top: 14px; }
+
+  /* Loading */
+  .loading-center { text-align: center; padding: 20px 0; }
+  .spinner {
+    width: 42px;
+    height: 42px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin: 0 auto 20px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--accent);
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    opacity: 0;
+    transition: all 0.3s ease;
+    pointer-events: none;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="container" id="app"></div>
+<div class="toast" id="toast">コピーしました！</div>
+
+<script>
+const ACTIVITIES = [
+  { label: "部活・サークル", emoji: "🏃" },
+  { label: "アルバイト", emoji: "💼" },
+  { label: "ゼミ・研究", emoji: "📚" },
+  { label: "ボランティア", emoji: "🤝" },
+  { label: "留学", emoji: "✈️" },
+  { label: "長期インターン", emoji: "💻" },
+  { label: "その他", emoji: "✨" },
+];
+
+const TEMPLATES = {
+  300: function(a) {
+    return `私が学生時代に最も力を入れたことは、${a.activity}での経験です。${a.effort}に取り組みました。
+
+しかし、その過程では${a.challenge}という課題に直面しました。この困難を乗り越えるために、状況を分析し、自分なりの解決策を考えて実行に移しました。
+
+粘り強く取り組んだ結果、${a.result}を達成することができました。この経験を通じて、課題を発見し主体的に行動する力を身につけることができました。この力を貴社でも活かしていきたいと考えております。`;
+  },
+  400: function(a) {
+    return `私が学生時代に最も力を入れたことは、${a.activity}での経験です。その中でも特に、${a.effort}に注力しました。
+
+この活動に取り組む中で、${a.challenge}という大きな課題に直面しました。最初はどう対処すべきか悩みましたが、まず現状を客観的に分析することから始めました。関係者の意見を丁寧にヒアリングし、課題の根本原因を特定した上で、具体的な改善策を立案しました。
+
+計画を実行に移す際には、周囲を巻き込みながら一つひとつ丁寧に進めることを心がけました。途中で想定外の問題が発生することもありましたが、柔軟に対応しながら粘り強く取り組みました。
+
+その結果、${a.result}を実現することができました。この経験から、課題を構造的に捉え、周囲と協力しながら解決策を実行する力を培いました。貴社においても、この主体性と協調性を活かして貢献していきたいと考えております。`;
+  },
+  500: function(a) {
+    return `私が学生時代に最も力を入れたことは、${a.activity}での経験です。その中でも特に、${a.effort}に情熱を持って取り組みました。この活動を選んだ理由は、自分自身の成長につながると確信していたからです。
+
+しかし、活動を進める中で、${a.challenge}という大きな壁にぶつかりました。当初は自分一人の力で解決しようとしましたが、思うような成果が出ず、アプローチを根本から見直す必要があると感じました。
+
+そこでまず、問題の本質を理解するために現状を徹底的に分析しました。関係者へのヒアリングやデータの収集を行い、課題の根本原因を明確にしました。その上で、具体的な改善策を複数立案し、優先順位をつけて一つずつ実行に移していきました。特に意識したのは、周囲のメンバーと積極的にコミュニケーションを取り、チーム全体で同じ方向を向いて取り組むことです。
+
+途中、想定外の困難に見舞われることもありましたが、その都度柔軟に計画を修正しながら、最後まで諦めずに取り組み続けました。
+
+最終的に、${a.result}という成果を達成することができました。この経験を通じて、課題を構造的に分析する力、周囲を巻き込んで行動する協調性、そして困難な状況でも粘り強くやり抜く力を身につけることができました。貴社に入社した際にも、これらの強みを活かし、チームの一員として価値ある成果を生み出していきたいと考えております。`;
+  }
+};
+
+let state = {
+  step: 0,
+  answers: { activity: "", effort: "", challenge: "", result: "" },
+  charCount: 400,
+  result: ""
+};
+
+const app = document.getElementById("app");
+
+function render() {
+  app.innerHTML = "";
+  const card = document.createElement("div");
+  card.className = "card";
+
+  if (state.step === 0) card.innerHTML = renderIntro();
+  else if (state.step <= 4) card.innerHTML = renderQuestion();
+  else if (state.step === 5) card.innerHTML = renderLoading();
+  else if (state.step === 6) card.innerHTML = renderResult();
+
+  app.appendChild(card);
+  bindEvents();
+}
+
+function renderIntro() {
+  return `
+    <div class="intro-header">
+      <div class="intro-icon">✍️</div>
+      <h1>ガクチカ自動生成</h1>
+      <p class="intro-desc">4つの質問に答えるだけで<br>あなただけのガクチカを作成します</p>
+    </div>
+    <div class="steps-preview">
+      <div class="label">所要時間：約2分</div>
+      ${["活動内容を選ぶ","頑張ったことを入力","困難・課題を入力","結果を入力"].map((t,i) => `
+        <div class="step-item"><span class="num">${i+1}</span>${t}</div>
+      `).join("")}
+    </div>
+    <div class="char-selector">
+      <div class="label">文字数の目安</div>
+      <div class="char-options">
+        ${[300,400,500].map(n => `
+          <button class="char-opt ${state.charCount === n ? 'selected' : ''}" data-char="${n}">${n}字</button>
+        `).join("")}
+      </div>
+    </div>
+    <button class="btn-primary" data-action="start">はじめる →</button>
+    <div class="footer">Powered by 就キャス(@shucas_times)</div>
+  `;
+}
+
+function renderQuestion() {
+  const questions = [
+    { key: "activity", q: "どんな活動をしていましたか？", sub: "一番アピールしたい活動を選んでください", type: "select" },
+    { key: "effort", q: "その中で一番頑張ったことは？", sub: "具体的なエピソードを教えてください", type: "text",
+      ph: "例：新入部員の定着率が低かったので、メンター制度を自分で企画して導入しました" },
+    { key: "challenge", q: "どんな困難・課題がありましたか？", sub: "ぶつかった壁や乗り越えた課題を教えてください", type: "text",
+      ph: "例：最初はメンバーの協力が得られず、一人で運営していたので負担が大きかった" },
+    { key: "result", q: "その結果、どうなりましたか？", sub: "数字や変化を入れると説得力UP！", type: "text",
+      ph: "例：定着率が50%→85%に改善し、チーム全体の雰囲気も良くなった" },
+  ];
+  const c = questions[state.step - 1];
+  const val = state.answers[c.key];
+  const canNext = val && val.trim().length > 0;
+
+  let body = `
+    <div class="header-row">
+      ${state.step > 1 ? '<button class="btn-back" data-action="back">← 戻る</button>' : '<div></div>'}
+      <span class="step-count">${String(state.step).padStart(2,'0')} / 04</span>
+    </div>
+    <div class="progress-bar">
+      ${[1,2,3,4].map(i => `<div class="seg ${i <= state.step ? 'active' : ''}"></div>`).join("")}
+    </div>
+    <h2>${c.q}</h2>
+    <p class="subtitle">${c.sub}</p>
+  `;
+
+  if (c.type === "select") {
+    body += `<div class="option-list">
+      ${ACTIVITIES.map(a => `
+        <button class="option-btn ${val === a.label ? 'selected' : ''}" data-select="${a.label}">
+          <span class="emoji">${a.emoji}</span>${a.label}
+        </button>
+      `).join("")}
+    </div>`;
+  } else {
+    body += `<div class="input-area">
+      <textarea id="answerInput" placeholder="${c.ph}" data-key="${c.key}">${val || ''}</textarea>
+      <div class="char-count">${(val || '').length}文字</div>
+    </div>`;
+  }
+
+  body += `<button class="btn-primary" data-action="next" ${canNext ? '' : 'disabled'}>
+    ${state.step === 4 ? 'ガクチカを生成する ✨' : '次へ →'}
+  </button>`;
+
+  return body;
+}
+
+function renderLoading() {
+  return `
+    <div class="loading-center">
+      <div class="spinner"></div>
+      <h2>ガクチカを生成中...</h2>
+      <p class="subtitle" style="margin-bottom:0">あなたの回答をもとに作成しています</p>
+    </div>
+  `;
+}
+
+function renderResult() {
+  return `
+    <div style="text-align:center;margin-bottom:22px">
+      <div style="font-size:34px;margin-bottom:10px">🎉</div>
+      <h2 style="margin-bottom:3px">完成しました！</h2>
+      <p style="font-size:13px;color:var(--text-sub)">${state.result.length}文字</p>
+    </div>
+    <div class="result-text">${state.result}</div>
+    <button class="btn-primary" data-action="copy">📋 コピーする</button>
+    <div class="result-actions">
+      <button class="btn-outline" data-action="regenerate">🔄 再生成</button>
+      <button class="btn-outline" data-action="reset">✏️ 最初から</button>
+    </div>
+    <div class="cta-box">
+      <div class="cta-main">就キャスをフォローして就活情報をGET！</div>
+      <div class="cta-sub">@shucas_times</div>
+    </div>
+  `;
+}
+
+function generate() {
+  state.step = 5;
+  render();
+  setTimeout(() => {
+    const tmpl = TEMPLATES[state.charCount];
+    state.result = tmpl(state.answers);
+    state.step = 6;
+    render();
+  }, 1500);
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2000);
+}
+
+function bindEvents() {
+  // Char selector
+  document.querySelectorAll("[data-char]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.charCount = parseInt(btn.dataset.char);
+      render();
+    });
+  });
+
+  // Activity select
+  document.querySelectorAll("[data-select]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.answers.activity = btn.dataset.select;
+      render();
+    });
+  });
+
+  // Textarea input
+  const textarea = document.getElementById("answerInput");
+  if (textarea) {
+    textarea.addEventListener("input", () => {
+      const key = textarea.dataset.key;
+      state.answers[key] = textarea.value;
+      const counter = textarea.parentElement.querySelector(".char-count");
+      if (counter) counter.textContent = textarea.value.length + "文字";
+      const nextBtn = document.querySelector("[data-action='next']");
+      if (nextBtn) nextBtn.disabled = !textarea.value.trim();
+    });
+    // Keep cursor at end
+    textarea.selectionStart = textarea.value.length;
+  }
+
+  // Actions
+  document.querySelectorAll("[data-action]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const action = btn.dataset.action;
+      if (action === "start") { state.step = 1; render(); }
+      else if (action === "next") {
+        if (state.step === 4) generate();
+        else { state.step++; render(); }
+      }
+      else if (action === "back") { state.step--; render(); }
+      else if (action === "copy") {
+        navigator.clipboard.writeText(state.result).then(() => showToast("コピーしました！"));
+      }
+      else if (action === "regenerate") { generate(); }
+      else if (action === "reset") {
+        state = { step: 0, answers: { activity: "", effort: "", challenge: "", result: "" }, charCount: state.charCount, result: "" };
+        render();
+      }
+    });
+  });
+}
+
+render();
+</script>
+</body>
+</html>
